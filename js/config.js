@@ -8,6 +8,10 @@ export const SALE_FEE_EUR = 5;
 export const IMAGE_BUCKET = 'listing-images';
 export const MAX_IMAGES = 10;
 
+// Every item page shows a "Contact on WhatsApp" button that opens a chat with this number
+// (international format, digits only).
+export const WHATSAPP_NUMBER = '34695415335';
+
 // Operator details shown in the Terms ("Aviso legal"). Spanish law (LSSI-CE) expects the
 // operator's name, NIF/CIF, address and a contact email to be published. Fill these in.
 export const LEGAL = {

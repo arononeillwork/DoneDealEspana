@@ -1,7 +1,7 @@
 import { html, raw, mount, $, $$, imgUrl, fmtPrice, fmtDate, fmtMonth, timeAgo, categoryLabel, conditionLabel, CONDITIONS, toast, friendlyError, confirmDialog } from '../lib.js';
 import { state, getListing, registerView, isFavorite, setFavorite, startConversation, updateListing, deleteListing, removePhotos } from '../api.js';
 import { statusBadge, avatar, ICONS, markSoldFlow, requireLogin, photo } from '../components.js';
-import { SALE_FEE_EUR } from '../config.js';
+import { SALE_FEE_EUR, WHATSAPP_NUMBER } from '../config.js';
 
 export async function render(root, { params: [id], isCurrent }) {
   mount(root, html`<section class="container page-pad"><div class="item-layout"><div class="gallery skeleton-box"></div><div class="panel skeleton-box tall"></div></div></section>`);
@@ -29,6 +29,9 @@ export async function render(root, { params: [id], isCurrent }) {
   const cond = conditionLabel(l.condition);
   const condHint = CONDITIONS.find((c) => c.id === l.condition)?.hint;
   const seller = l.seller;
+  const waText = `Hi, I'm interested in "${l.title}" (${fmtPrice(l.price)}) on DoneDealEspana: ${location.origin}${location.pathname}#/item/${l.id}`;
+  const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`;
+  const waButton = html`<a class="btn btn-whatsapp btn-lg" href="${waUrl}" target="_blank" rel="noopener">${raw(ICONS.whatsapp)} Contact on WhatsApp</a>`;
   const missing = [!l.condition && 'condition', l.price == null && 'price'].filter(Boolean);
 
   const specValue = (v) =>
@@ -90,6 +93,8 @@ export async function render(root, { params: [id], isCurrent }) {
                 <button class="btn btn-ghost" data-act="share">${raw(ICONS.share)} Share</button>
               </div>
             </div>`}
+
+          <div class="actions">${waButton}</div>
 
           <a class="seller-card" href="${seller ? `#/user/${seller.id}` : '#/'}">
             ${avatar(seller?.display_name ?? 'DoneDealEspana', 'lg')}
