@@ -1,7 +1,7 @@
 import { html, raw, mount, $, $$, imgUrl, fmtPrice, fmtDate, fmtMonth, timeAgo, categoryLabel, conditionLabel, CONDITIONS, toast, friendlyError, confirmDialog } from '../lib.js';
-import { state, getListing, registerView, isFavorite, setFavorite, startConversation, updateListing, deleteListing, removePhotos } from '../api.js';
-import { statusBadge, avatar, ICONS, markSoldFlow, requireLogin, photo } from '../components.js';
-import { SALE_FEE_EUR } from '../config.js';
+import { state, getListing, registerView, isFavorite, setFavorite, deleteListing, removePhotos } from '../api.js';
+import { statusBadge, avatar, ICONS, requireLogin, photo } from '../components.js';
+import { WHATSAPP_NUMBER } from '../config.js';
 
 export async function render(root, { params: [id], isCurrent }) {
   mount(root, html`<section class="container page-pad"><div class="item-layout"><div class="gallery skeleton-box"></div><div class="panel skeleton-box tall"></div></div></section>`);
@@ -30,6 +30,10 @@ export async function render(root, { params: [id], isCurrent }) {
   const condHint = CONDITIONS.find((c) => c.id === l.condition)?.hint;
   const seller = l.seller;
   const missing = [!l.condition && 'condition', l.price == null && 'price'].filter(Boolean);
+
+  const waText = `Hi, I'm interested in "${l.title}" (${fmtPrice(l.price)}) on DoneDealEspana: ${location.href}`;
+  const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waText)}`;
+  const contactBtn = html`<a class="btn btn-whatsapp btn-lg" href="${waHref}" target="_blank" rel="noopener">${raw(ICONS.whatsapp)} Contact on WhatsApp</a>`;
 
   const specValue = (v) =>
     Array.isArray(v) ? html`<ul class="spec-list">${v.map((x) => html`<li>${x}</li>`)}</ul>` : html`${String(v ?? '')}`;
@@ -73,9 +77,8 @@ export async function render(root, { params: [id], isCurrent }) {
             ${missing.length ? html`<div class="note note-amber small">Not filled in yet: <strong>${missing.join(' and ')}</strong>. <a href="#/edit/${l.id}">Edit listing</a></div>` : ''}
             <div class="actions">
               ${l.status !== 'sold' ? html`
+                ${contactBtn}
                 <a class="btn btn-ghost" href="#/edit/${l.id}">${raw(ICONS.edit)} Edit</a>
-                <button class="btn btn-ghost" data-act="reserve">${l.status === 'reserved' ? 'Unreserve' : 'Mark reserved'}</button>
-                <button class="btn btn-primary" data-act="sold">${raw(ICONS.check)} Mark as sold · €${SALE_FEE_EUR}</button>
                 <button class="btn btn-link danger" data-act="delete">${raw(ICONS.trash)} Delete listing</button>`
               : html`<p class="muted">Sold on ${fmtDate(l.sold_at)}. <a href="#/dashboard">Back to My items</a></p>
                 <a class="btn btn-ghost" href="#/edit/${l.id}">${raw(ICONS.edit)} Edit details</a>`}
@@ -84,7 +87,7 @@ export async function render(root, { params: [id], isCurrent }) {
             <div class="actions">
               ${l.status === 'sold'
                 ? html`<p class="note small">This item has been sold.</p>`
-                : html`<button class="btn btn-primary btn-lg" data-act="chat" ${!seller ? 'disabled' : ''}>${raw(ICONS.chat)} Chat with seller</button>`}
+                : contactBtn}
               <div class="row-actions">
                 <button class="btn btn-ghost fav ${fav ? 'on' : ''}" data-act="fav" aria-pressed="${fav}">${raw(fav ? ICONS.heartFill : ICONS.heart)} <span>${fav ? 'Saved' : 'Save'}</span></button>
                 <button class="btn btn-ghost" data-act="share">${raw(ICONS.share)} Share</button>
@@ -145,12 +148,7 @@ export async function render(root, { params: [id], isCurrent }) {
     if (!b) return;
     const act = b.dataset.act;
     try {
-      if (act === 'chat') {
-        if (!requireLogin(`/item/${l.id}`)) return;
-        b.disabled = true;
-        const convId = await startConversation(l.id);
-        location.hash = `#/messages/${convId}`;
-      } else if (act === 'fav') {
+      if (act === 'fav') {
         if (!requireLogin(`/item/${l.id}`)) return;
         fav = !fav;
         await setFavorite(l.id, fav);
@@ -165,12 +163,6 @@ export async function render(root, { params: [id], isCurrent }) {
           await navigator.clipboard.writeText(url);
           toast('Link copied.');
         }
-      } else if (act === 'reserve') {
-        await updateListing(l.id, { status: l.status === 'reserved' ? 'active' : 'reserved' });
-        toast(l.status === 'reserved' ? 'Back on sale.' : 'Marked as reserved.');
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
-      } else if (act === 'sold') {
-        await markSoldFlow(l);
       } else if (act === 'delete') {
         const yes = await confirmDialog({ title: 'Delete this listing?', body: 'The listing, its photos and saves are removed. Chats about it are deleted too.', confirm: 'Delete', danger: true });
         if (!yes) return;

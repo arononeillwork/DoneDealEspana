@@ -84,6 +84,8 @@ svg { flex-shrink: 0; }
 .btn-accent:hover { background: #e2a600; color: var(--ink); }
 .btn-ghost { background: var(--card); border-color: var(--line); color: var(--ink); }
 .btn-ghost:hover { border-color: var(--ink-2); color: var(--ink); }
+.btn-whatsapp { background: #25d366; color: #fff; }
+.btn-whatsapp:hover { background: #1da851; color: #fff; }
 .btn-danger { background: var(--danger); color: #fff; }
 .btn-danger:hover { background: #a83226; color: #fff; }
 .btn-link { background: none; border: 0; padding: 6px 4px; color: var(--muted); font-weight: 600; }
